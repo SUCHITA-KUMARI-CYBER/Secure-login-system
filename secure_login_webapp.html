@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Login System</title>
+<style>
+  :root{
+    --bg:#050807; --panel:#0a0f0d; --border:#123024; --border-hi:#1f5c3f;
+    --text:#e6fbf3; --muted:#4a8a6d; --accent:#34d399; --accent-dim:#0f5c3f;
+    --danger:#f87171; --danger-bg:rgba(248,113,113,.08); --amber:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    background-image:
+      linear-gradient(rgba(52,211,153,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(52,211,153,.06) 1px, transparent 1px);
+    background-size:36px 36px;
+  }
+  .wrap{width:100%; max-width:380px}
+  .eyebrow{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:11px; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--accent); opacity:.8; margin-bottom:18px;
+  }
+  .card{
+    background:rgba(10,15,13,.92); border:1px solid var(--border);
+    border-radius:14px; padding:28px; backdrop-filter:blur(6px);
+    box-shadow:0 0 60px -15px rgba(16,185,129,.2);
+  }
+  h1{
+    font-size:16px; margin:0 0 18px; font-weight:600; color:var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  label{display:block; margin-bottom:16px}
+  .lbl-text{
+    display:block; font-size:11px; text-transform:uppercase; letter-spacing:.15em;
+    color:var(--muted); margin-bottom:6px;
+  }
+  input{
+    width:100%; background:rgba(0,0,0,.4); border:1px solid var(--border);
+    border-radius:8px; padding:11px 12px; color:var(--text); font-family:inherit;
+    font-size:14px; outline:none; transition:border-color .15s;
+  }
+  input::placeholder{color:#1f4033}
+  input:focus{border-color:var(--accent)}
+  button{
+    width:100%; border:none; border-radius:8px; padding:11px; font-family:inherit;
+    font-size:14px; font-weight:600; letter-spacing:.02em; cursor:pointer;
+    transition:transform .1s, opacity .15s;
+  }
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.4; cursor:not-allowed; transform:none}
+  .btn-primary{background:var(--accent); color:#000; box-shadow:0 0 20px -6px rgba(52,211,153,.6)}
+  .btn-primary:hover:not(:disabled){background:#5eead4}
+  .btn-ghost{background:transparent; color:var(--accent); border:1px solid var(--border-hi)}
+  .btn-ghost:hover{background:rgba(16,60,40,.4)}
+  .btn-danger{background:var(--danger-bg); color:var(--danger); border:1px solid rgba(248,113,113,.4)}
+  .btn-danger:hover{background:rgba(248,113,113,.16)}
+  .link-btn{
+    background:none; border:none; width:100%; text-align:center; color:#2f7d5c;
+    font-size:12px; margin-top:16px; cursor:pointer; font-family:inherit;
+  }
+  .link-btn:hover{color:var(--accent)}
+  .banner{
+    display:flex; gap:8px; align-items:flex-start; border-radius:8px; padding:10px 12px;
+    font-size:12px; margin-bottom:16px; border:1px solid transparent;
+  }
+  .banner.error{background:var(--danger-bg); border-color:rgba(248,113,113,.4); color:#fca5a5}
+  .banner.success{background:rgba(52,211,153,.08); border-color:rgba(52,211,153,.4); color:#6ee7b7}
+  .hidden{display:none !important}
+  .foot{text-align:center; font-size:10px; color:#194130; margin-top:16px; letter-spacing:.05em}
+  .hint{font-size:11px; color:#2f7d5c; margin-bottom:14px; line-height:1.5}
+  .secret-box{
+    background:rgba(0,0,0,.5); border:1px solid var(--border); border-radius:8px;
+    padding:12px; margin-bottom:12px; word-break:break-all; letter-spacing:.1em;
+    color:#6ee7b7; font-size:13px; user-select:all;
+  }
+  .preview{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;
+    background:rgba(52,211,153,.05); border:1px solid var(--border); border-radius:8px;
+    padding:10px 12px;
+  }
+  .preview .label{font-size:10px; text-transform:uppercase; letter-spacing:.15em; color:var(--muted)}
+  .preview .code{font-size:18px; letter-spacing:.2em; color:#6ee7b7}
+  .divider{border-top:1px solid var(--border); margin:0 0 18px}
+  .userrow{display:flex; align-items:center; gap:12px; margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid var(--border)}
+  .avatar{
+    width:38px; height:38px; border-radius:50%; background:rgba(52,211,153,.1);
+    border:1px solid rgba(52,211,153,.4); display:flex; align-items:center;
+    justify-content:center; color:var(--accent); font-size:14px;
+  }
+  .uname{font-size:13px; color:var(--text)}
+  .usub{font-size:10px; text-transform:uppercase; letter-spacing:.15em; color:#2f7d5c}
+  .statusrow{display:flex; justify-content:space-between; font-size:11px; text-transform:uppercase; letter-spacing:.1em; margin-bottom:20px}
+  .statusrow .k{color:var(--muted)}
+  .enabled{color:var(--accent)}
+  .disabled{color:var(--amber)}
+  .spacer{height:12px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow">🛡 Secure Login System</div>
+  <div class="card" id="card"></div>
+  <div class="foot">PBKDF2-SHA256 · 100k iterations · RFC 6238 TOTP · runs 100% locally</div>
+</div>
+
+<script>
+/* ================= Base32 ================= */
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32encode(bytes){
+  let bits=0,val=0,out="";
+  for(let i=0;i<bytes.length;i++){
+    val=(val<<8)|bytes[i]; bits+=8;
+    while(bits>=5){ out+=B32[(val>>>(bits-5))&31]; bits-=5; }
+  }
+  if(bits>0) out+=B32[(val<<(5-bits))&31];
+  return out;
+}
+function b32decode(str){
+  str=str.replace(/=+$/,"").toUpperCase();
+  let bits=0,val=0; const out=[];
+  for(let i=0;i<str.length;i++){
+    const idx=B32.indexOf(str[i]); if(idx===-1) continue;
+    val=(val<<5)|idx; bits+=5;
+    if(bits>=8){ out.push((val>>>(bits-8))&0xff); bits-=8; }
+  }
+  return new Uint8Array(out);
+}
+function toB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function fromB64(str){ return Uint8Array.from(atob(str), c=>c.charCodeAt(0)); }
+
+/* ================= Password hashing (PBKDF2-SHA256) ================= */
+async function hashPassword(password, saltBytes){
+  const enc=new TextEncoder();
+  const km=await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits(
+    {name:"PBKDF2", salt:saltBytes, iterations:100000, hash:"SHA-256"}, km, 256);
+  return toB64(bits);
+}
+async function createCredential(password){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const hash=await hashPassword(password, salt);
+  return {hash, salt: toB64(salt)};
+}
+async function verifyPassword(password, storedHash, storedSaltB64){
+  const salt=fromB64(storedSaltB64);
+  return (await hashPassword(password, salt)) === storedHash;
+}
+
+/* ================= TOTP (RFC 6238, HMAC-SHA1, 30s, 6 digits) ================= */
+async function totpAt(secretB32, counter){
+  const key=b32decode(secretB32);
+  const buf=new ArrayBuffer(8); const view=new DataView(buf);
+  view.setUint32(4, counter>>>0);
+  view.setUint32(0, Math.floor(counter/2**32));
+  const ck=await crypto.subtle.importKey("raw", key, {name:"HMAC", hash:"SHA-1"}, false, ["sign"]);
+  const hmac=new Uint8Array(await crypto.subtle.sign("HMAC", ck, buf));
+  const off=hmac[hmac.length-1]&0xf;
+  const bin=((hmac[off]&0x7f)<<24)|((hmac[off+1]&0xff)<<16)|((hmac[off+2]&0xff)<<8)|(hmac[off+3]&0xff);
+  return String(bin%1000000).padStart(6,"0");
+}
+async function currentTOTP(secret){ return totpAt(secret, Math.floor(Date.now()/1000/30)); }
+async function verifyTOTP(secret, code){
+  const step=Math.floor(Date.now()/1000/30);
+  for(let w=-1; w<=1; w++){ if((await totpAt(secret, step+w))===code.trim()) return true; }
+  return false;
+}
+
+/* ================= Validation ================= */
+const USERNAME_RE=/^[A-Za-z0-9_]{3,20}$/;
+function validateUsername(u){ return USERNAME_RE.test(u||"") ? null : "3-20 characters: letters, numbers, underscore only."; }
+function validatePassword(p){
+  if(!p||p.length<8) return "At least 8 characters.";
+  if(!/[A-Z]/.test(p)) return "Needs an uppercase letter.";
+  if(!/[a-z]/.test(p)) return "Needs a lowercase letter.";
+  if(!/\d/.test(p)) return "Needs a digit.";
+  return null;
+}
+
+/* ================= Storage (key-value only -> nothing to inject) ================= */
+const DB_KEY="sls_users", SESSION_KEY="sls_session";
+function loadUsers(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)||"{}"); }catch{ return {}; } }
+function saveUsers(u){ localStorage.setItem(DB_KEY, JSON.stringify(u)); }
+function getUser(username){ return loadUsers()[username.toLowerCase()] || null; }
+function saveUser(username, data){ const u=loadUsers(); u[username.toLowerCase()]=data; saveUsers(u); }
+function getSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)||"null"); }catch{ return null; } }
+function setSession(username){ localStorage.setItem(SESSION_KEY, JSON.stringify({username})); }
+function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+
+/* ================= App state ================= */
+let state={ view:"login", banner:null, busy:false, currentUser:null, pendingUser:null, setupSecret:null };
+const card=document.getElementById("card");
+let liveTimer=null;
+
+function esc(s){ return (s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function bannerHtml(){
+  if(!state.banner || !state.banner.msg) return "";
+  const icon = state.banner.tone==="error" ? "✕" : "✓";
+  return `<div class="banner ${state.banner.tone}"><span>${icon}</span><span>${esc(state.banner.msg)}</span></div>`;
+}
+function notify(tone,msg){ state.banner={tone,msg}; render(); }
+
+function render(){
+  if(liveTimer){ clearInterval(liveTimer); liveTimer=null; }
+
+  if(state.view==="register"){
+    card.innerHTML = `
+      <h1>🔒 Create account</h1>
+      ${bannerHtml()}
+      <form id="f">
+        <label><span class="lbl-text">Username</span>
+          <input id="regUser" placeholder="3-20 chars, a-z 0-9 _" autocomplete="username"></label>
+        <label><span class="lbl-text">Password</span>
+          <input id="regPass" type="password" placeholder="Min 8 chars, Aa1..." autocomplete="new-password"></label>
+        <button class="btn-primary" type="submit" ${state.busy?"disabled":""}>${state.busy?"Working...":"Register"}</button>
+      </form>
+      <button class="link-btn" id="toLogin">Already have an account? Log in →</button>
+    `;
+    document.getElementById("f").onsubmit = handleRegister;
+    document.getElementById("toLogin").onclick = ()=>{ state.view="login"; state.banner=null; render(); };
+    return;
+  }
+
+  if(state.view==="login"){
+    card.innerHTML = `
+      <h1>🛡 Log in</h1>
+      ${bannerHtml()}
+      <form id="f">
+        <label><span class="lbl-text">Username</span>
+          <input id="logUser" placeholder="your_username" autocomplete="username"></label>
+        <label><span class="lbl-text">Password</span>
+          <input id="logPass" type="password" placeholder="••••••••" autocomplete="current-password"></label>
+        <button class="btn-primary" type="submit" ${state.busy?"disabled":""}>${state.busy?"Verifying...":"Log in"}</button>
+      </form>
+      <button class="link-btn" id="toRegister">No account? Register →</button>
+    `;
+    document.getElementById("f").onsubmit = handleLogin;
+    document.getElementById("toRegister").onclick = ()=>{ state.view="register"; state.banner=null; render(); };
+    return;
+  }
+
+  if(state.view==="verify2fa"){
+    card.innerHTML = `
+      <h1>🔎 Enter 2FA code</h1>
+      ${bannerHtml()}
+      <p class="hint">Open your authenticator app and enter the 6-digit code for <b style="color:#6ee7b7">${esc(state.pendingUser.username)}</b>.</p>
+      <form id="f">
+        <label><span class="lbl-text">6-digit code</span>
+          <input id="totpCode" placeholder="000000" inputmode="numeric" maxlength="6" autofocus></label>
+        <button class="btn-primary" type="submit" ${state.busy?"disabled":""}>${state.busy?"Checking...":"Verify"}</button>
+      </form>
+    `;
+    const codeInput=document.getElementById("totpCode");
+    codeInput.oninput = ()=>{ codeInput.value=codeInput.value.replace(/\D/g,"").slice(0,6); };
+    document.getElementById("f").onsubmit = handleVerify2FA;
+    return;
+  }
+
+  if(state.view==="enable2fa"){
+    const otpUri = `otpauth://totp/SecureLoginSystem:${encodeURIComponent(state.currentUser.username)}?secret=${state.setupSecret}&issuer=SecureLoginSystem`;
+    card.innerHTML = `
+      <h1>🔑 Set up 2FA</h1>
+      ${bannerHtml()}
+      <p class="hint">Add this key to Google Authenticator, Authy, or any TOTP app (manual entry, time-based, 6 digits):</p>
+      <div class="secret-box">${state.setupSecret}</div>
+      <div class="preview"><span class="label">Live preview</span><span class="code" id="liveCode">------</span></div>
+      <form id="f">
+        <label><span class="lbl-text">Confirm 6-digit code</span>
+          <input id="confirmCode" placeholder="000000" inputmode="numeric" maxlength="6"></label>
+        <button class="btn-primary" type="submit" ${state.busy?"disabled":""}>${state.busy?"Confirming...":"Confirm & enable"}</button>
+      </form>
+      <button class="link-btn" id="cancel2fa">Cancel</button>
+    `;
+    const confirmInput=document.getElementById("confirmCode");
+    confirmInput.oninput = ()=>{ confirmInput.value=confirmInput.value.replace(/\D/g,"").slice(0,6); };
+    document.getElementById("f").onsubmit = confirmEnable2FA;
+    document.getElementById("cancel2fa").onclick = ()=>{ state.view="dashboard"; state.banner=null; render(); };
+
+    const tick=async ()=>{ document.getElementById("liveCode").textContent = await currentTOTP(state.setupSecret); };
+    tick(); liveTimer=setInterval(tick,1000);
+    return;
+  }
+
+  // dashboard
+  const u=state.currentUser;
+  card.innerHTML = `
+    <h1>🛡 Dashboard</h1>
+    ${bannerHtml()}
+    <div class="userrow">
+      <div class="avatar">${esc(u.username[0].toUpperCase())}</div>
+      <div>
+        <div class="uname">${esc(u.username)}</div>
+        <div class="usub">Session active</div>
+      </div>
+    </div>
+    <div class="statusrow">
+      <span class="k">2FA status</span>
+      <span class="${u.totpEnabled?'enabled':'disabled'}">${u.totpEnabled?'● Enabled':'○ Disabled'}</span>
+    </div>
+    ${u.totpEnabled ? "" : `<button class="btn-ghost" id="enable2faBtn">🔑 Enable 2FA</button><div class="spacer"></div>`}
+    <button class="btn-danger" id="logoutBtn">⎋ Log out</button>
+  `;
+  if(!u.totpEnabled){
+    document.getElementById("enable2faBtn").onclick = startEnable2FA;
+  }
+  document.getElementById("logoutBtn").onclick = handleLogout;
+}
+
+/* ================= Handlers ================= */
+async function handleRegister(e){
+  e.preventDefault();
+  const username=document.getElementById("regUser").value.trim();
+  const password=document.getElementById("regPass").value;
+  const uErr=validateUsername(username), pErr=validatePassword(password);
+  if(uErr) return notify("error", uErr);
+  if(pErr) return notify("error", pErr);
+
+  state.busy=true; render();
+  if(getUser(username)){ state.busy=false; notify("error","Username already taken."); return; }
+  const {hash,salt}=await createCredential(password);
+  saveUser(username, {passwordHash:hash, salt, totpSecret:null, totpEnabled:false});
+  state.busy=false;
+  state.view="login";
+  notify("success","Registration successful. Please log in.");
+}
+
+async function handleLogin(e){
+  e.preventDefault();
+  const username=document.getElementById("logUser").value.trim();
+  const password=document.getElementById("logPass").value;
+  state.busy=true; render();
+
+  const user=getUser(username);
+  const ok = user ? await verifyPassword(password, user.passwordHash, user.salt) : false;
+  state.busy=false;
+  if(!user || !ok){ notify("error","Invalid username or password."); return; }
+
+  if(user.totpEnabled){
+    state.pendingUser={username:username.toLowerCase(), ...user};
+    state.view="verify2fa";
+    render();
+    return;
+  }
+  setSession(username.toLowerCase());
+  state.currentUser={username:username.toLowerCase(), ...user};
+  state.view="dashboard";
+  notify("success","Logged in successfully.");
+}
+
+async function handleVerify2FA(e){
+  e.preventDefault();
+  const code=document.getElementById("totpCode").value;
+  state.busy=true; render();
+  const ok=await verifyTOTP(state.pendingUser.totpSecret, code);
+  state.busy=false;
+  if(!ok){ notify("error","Invalid 2FA code."); return; }
+  setSession(state.pendingUser.username);
+  state.currentUser=state.pendingUser;
+  state.pendingUser=null;
+  state.view="dashboard";
+  notify("success","Logged in successfully.");
+}
+
+function startEnable2FA(){
+  const secretBytes=crypto.getRandomValues(new Uint8Array(20));
+  state.setupSecret=b32encode(secretBytes);
+  state.view="enable2fa";
+  state.banner=null;
+  render();
+}
+
+async function confirmEnable2FA(e){
+  e.preventDefault();
+  const code=document.getElementById("confirmCode").value;
+  state.busy=true; render();
+  const ok=await verifyTOTP(state.setupSecret, code);
+  state.busy=false;
+  if(!ok){ notify("error","Code doesn't match. Check your authenticator app and try again."); return; }
+
+  const updated={...state.currentUser, totpSecret:state.setupSecret, totpEnabled:true};
+  saveUser(state.currentUser.username, {
+    passwordHash:updated.passwordHash, salt:updated.salt,
+    totpSecret:state.setupSecret, totpEnabled:true
+  });
+  state.currentUser=updated;
+  state.setupSecret=null;
+  state.view="dashboard";
+  notify("success","Two-Factor Authentication enabled.");
+}
+
+function handleLogout(){
+  clearSession();
+  state.currentUser=null;
+  state.view="login";
+  notify("success","You have been logged out.");
+}
+
+/* ================= Boot ================= */
+(function init(){
+  const s=getSession();
+  if(s && s.username){
+    const u=getUser(s.username);
+    if(u){ state.currentUser={username:s.username, ...u}; state.view="dashboard"; render(); return; }
+  }
+  state.view="login";
+  render();
+})();
+</script>
+</body>
+</html>
